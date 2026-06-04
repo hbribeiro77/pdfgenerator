@@ -75,14 +75,19 @@ Não commitar segredos (`.env`, tokens).
 
 ### 4. Remoto
 
-Configure `origin` conforme o repositório da sua organização, por exemplo:
+Configure `origin` conforme o repositório da sua organização:
 
 ```powershell
+# Se já existir um remote errado:
+git remote remove origin
+
 git remote add origin https://github.com/SEU_USUARIO/pdfgenerator.git
 # ou GitLab self-hosted da Defensoria
 ```
 
-Se o repositório remoto ainda não existir, crie-o vazio no GitHub/GitLab antes do primeiro `git push`.
+**Importante:** o repositório remoto precisa existir antes do primeiro push (repositório vazio, sem README, se for o primeiro envio). Exemplo no GitHub: *New repository* → nome `pdfgenerator` → criar → depois `git push -u origin main`.
+
+O remoto `https://github.com/hbribeiro77/pdfgenerator.git` foi testado e **ainda não existe** no GitHub (erro *Repository not found*). Ajuste a URL ou crie o repositório e repita o push.
 
 ### 5. Push
 
