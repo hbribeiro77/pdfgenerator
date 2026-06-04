@@ -1,0 +1,122 @@
+
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Report Sprint Review (01/05/2025)</title>
+        
+    <style>
+        body { font-family: sans-serif; margin: 5px 20px 20px 20px; background-color: #ffffff; }
+        h1 {
+            text-align: right; color: #00B050; margin-bottom: 10px; padding-right: 20px;
+            font-size: 1.8em; font-weight: bold;
+        }
+        .report-container { display: flex; gap: 20px; }
+        .graph-area { flex: 1; border-radius: 5px; min-height: 400px; } /* Área vazia */
+        .text-columns-area { flex: 3; display: flex; gap: 15px; }
+        .coluna {
+            border: 1px solid #ddd; border-radius: 5px; padding: 0; flex: 1; min-width: 180px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+            overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        }
+        .coluna h2 {
+            margin: 0; font-size: 1.05em; color: #ffffff; padding: 10px 15px;
+            text-align: center; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        }
+        .coluna .conteudo { padding: 15px; }
+        .coluna ul { padding-left: 20px; margin: 0; }
+        .coluna li { margin-bottom: 8px; line-height: 1.4; color: #333; }
+
+        /* Cores (baseado em esquema_cores_relatorio.md) */
+        .text-columns-area .coluna:nth-of-type(1) { background-color: #D5E1F0; }
+        .text-columns-area .coluna:nth-of-type(1) h2 { background-color: #5B9BD5; }
+        .text-columns-area .coluna:nth-of-type(2) { background-color: #D4EDEC; }
+        .text-columns-area .coluna:nth-of-type(2) h2 { background-color: #52CAB8; }
+        .text-columns-area .coluna:nth-of-type(3) { background-color: #D3E9DB; }
+        .text-columns-area .coluna:nth-of-type(3) h2 { background-color: #49BF64; font-size: 0.95em; } /* Fonte menor */
+        .text-columns-area .coluna:nth-of-type(4) { background-color: #D9E4D3; }
+        .text-columns-area .coluna:nth-of-type(4) h2 { background-color: #70AD47; font-size: 0.85em; } /* Fonte menor */
+    </style>
+    
+    </head>
+    <body>
+        <h1>Report Sprint Review (01/05/2025)</h1>
+        <div class="report-container">
+            <div class="graph-area">
+                <!-- Espaço reservado para gráficos -->
+            </div>
+            <div class="text-columns-area">
+                
+        <div class="coluna">
+            <h2>Entregáveis da Sprint</h2>
+            <div class="conteudo">
+                <ul>
+  <li>Substabelecimento de intimações** (1/1 issues | 20/03/2025)</li>
+  <li>Adicionar réu preso na lista de pastas** (0/1 issues | 17/04/2025)</li>
+  <li>Melhorias de perfomance na consulta processual** (0/1 issues | 17/04/2025)</li>
+</ul>
+            </div>
+        </div>
+            
+        <div class="coluna">
+            <h2>Projetos da Sprint</h2>
+            <div class="conteudo">
+                <ul>
+  <li>Adicionar réu preso na lista de pastas** (0/1 issue | 1 dev | 17/04/2025)</li>
+  <li>Distribuição com substabelecimento** (1/1 issue | 1 dev | 20/03/2025)</li>
+  <li>Implementar o envio do "formulário de saúde" (medicamentos) na inicial** (1/3 issues | 2 devs | 24/04/2025)</li>
+  <li>Migração e melhorias da tela de processos** (4/7 issues | 2 devs | 30/05/2025)</li>
+  <li>Migrar criação de pastas (com melhorias)** (0/1 issue | 1 dev | 17/04/2025)</li>
+  <li>Adequação ao DJe (Domicílio Judicial Eletrônico)** (0/1 issue | 1 dev | Sem data prevista)</li>
+  <li>Melhorias de monitoramento** (1/3 issues | 1 dev | 29/04/2025)</li>
+  <li>Rotina de arquivamento de tabelas de auditoria** (0/1 issue | 1 dev | Sem data prevista)</li>
+</ul>
+            </div>
+        </div>
+            
+        <div class="coluna">
+            <h2>Manutenção – Concluídas</h2>
+            <div class="conteudo">
+                <ul>
+  <li>Corrigir o erro que ocorre ao salvar iniciais, após adicionar novas ou remover tecnologias de saúde previamente salvas</li>
+  <li>que o atalho para movimentação processual que aparece nas pastas leve para a movimentação processual dentro da pasta</li>
+  <li>Verificar Elasticsearch e Hikari do Grafana</li>
+  <li>Cadastrar o "Juízo da 2ª Vara Cível do Foro Regional da Tristeza da Comarca de Porto Alegre" (981801)</li>
+  <li>Listagem multiplicada de pastas no Portal Piloto em produção.</li>
+  <li>Chamado 000320631 - Vulnerabilidades nos servidores do Alfresco</li>
+</ul>
+            </div>
+        </div>
+            
+        <div class="coluna">
+            <h2>Manutenção – Não concluídas</h2>
+            <div class="conteudo">
+                <ul>
+  <li>Analisar a Migração da Tela de Notificações + Filtrar por categoria</li>
+  <li>Que passemos a excluir intimações finalizadas há mais de X tempos da base de dados</li>
+  <li>Verificar tamanho das subnets de produção e dividir em redes menores</li>
+  <li>Adicionar healtcheck no solr (diario e content-service)</li>
+  <li>Investigar o job devido ao retorno vazio da consulta de classes para algumas competências (2º Grau)</li>
+  <li>Permitir novamente que o usuário envie arquivos do tipo DOC para as pastas</li>
+  <li>Adicionar Rotina de Limpeza de auditorias antigas</li>
+  <li>Adicionar Rotina de Limpeza de auditorias antigas</li>
+  <li>Implementar validação no histórico de atividades e desaprovação de peças</li>
+  <li>Atualizar o idAviso das intimações associadas a intermediárias agendadas, quando necessário</li>
+  <li>Adicionar Rotina de Limpeza de auditorias antigas</li>
+  <li>Chamado 000320093 - Atualização do MongoDB em servidores da USI</li>
+  <li>Chamado 000319928 - Teste de recuperação de dados do Portal da Defensoria</li>
+  <li>Chamado 000319923 - Processo de atualização de patches do Ubuntu</li>
+  <li>Alteração do template de cotas *.odt: adequação às normas da Corregedoria, criação de estilo de citação faltante.</li>
+  <li>Criar nova rota para áreas competências</li>
+  <li>Estudar uma forma de gerar menos registros e uma maneira de armazenar sobre o que se trata a distribuição</li>
+  <li>Remover feature flag quando testada as novas rotinas</li>
+</ul>
+            </div>
+        </div>
+            
+            </div>
+        </div>
+    </body>
+    </html>
+    

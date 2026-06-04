@@ -1,0 +1,4 @@
+Flask
+# pdfkit REMOVIDO
+pypdf # Para manipulação/merge de PDFs
+markdown

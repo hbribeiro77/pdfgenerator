@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview do Relatório</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal-edicao-markdown-duas-colunas-estilo-transcribrothers-pdfgenerator.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/toast-notification.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/drop-overlay.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/control-bar-components.css') }}">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .controls {
+            background-color: #ffffff;
+            padding: 10px 15px;
+            border-radius: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 0;
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            overflow-x: auto;
+        }
+        .controls h2 {
+        }
+        .title-area {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            flex-basis: 100%;
+            margin-bottom: 5px;
+            gap: 15px;
+        }
+        .controls a, .controls button {
+            text-decoration: none;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+            display: inline-block;
+            text-align: center;
+        }
+        .download-btn {
+            background-color: #007bff;
+        }
+        .download-btn:hover {
+            background-color: #0056b3;
+        }
+        .new-report-btn {
+            background-color: #6c757d;
+        }
+        .new-report-btn:hover {
+            background-color: #5a6268;
+        }
+        .restore-btn {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .restore-btn:hover {
+            background-color: #e0a800;
+        }
+        iframe {
+            width: 100%;
+            height: calc(100vh - 71px);
+            border: none;
+            background-color: #ffffff;
+            display: block;
+        }
+        .style-editor {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .style-editor label {
+            font-size: 0.9em;
+            color: #555;
+        }
+        .style-editor select,
+        .style-editor input[type="number"] {
+            padding: 5px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .style-editor input[type="number"] {
+            width: 50px;
+        }
+        .image-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 0;
+            padding-left: 0;
+            border-left: none;
+        }
+        .image-controls button {
+            text-decoration: none;
+            color: #333;
+            background-color: #f0f0f0;
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1em;
+            line-height: 1;
+            font-weight: bold;
+            transition: background-color 0.2s ease;
+            min-width: 35px;
+        }
+        .image-controls button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #f8f8f8;
+        }
+        .image-controls button:not(:disabled):hover {
+            background-color: #ddd;
+        }
+        .image-controls .label {
+            font-size: 0.9em;
+            color: #555;
+            margin-right: 5px;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 10px;
+            border-right: 1px solid #eee;
+        }
+        .control-group:last-child {
+            border-right: none;
+        }
+        .control-group .label {
+            font-size: 0.9em;
+            color: #555;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+        .final-actions {
+            /* margin-left: auto; */ /* REMOVIDO para alinhar à esquerda */
+            padding-left: 15px;
+            border-left: none;
+            display: flex;
+            gap: 15px;
+        }
+        .final-actions button, .final-actions a {
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+        .delete-btn {
+            color: #dc3545 !important;
+            border-color: #dc3545 !important;
+        }
+        .delete-btn:hover:not(:disabled) {
+            background-color: #dc3545 !important;
+            color: white !important;
+        }
+        #back-link {
+            margin-right: 0;
+            /* margin-left: 15px; */
+        }
+        /* ======================================== */
+        
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <div class="title-area">
+            <h2>Preview do Relatório Gerado</h2>
+            <a href="{{ url_for('index') }}" id="back-link" class="new-report-btn btn-compact" title="Voltar para a página inicial"><svg class="btn-icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a>
+        </div>
+
+        <!-- Grupo: Estilo da Fonte -->
+        <div class="control-group style-editor">
+            <span class="label">Fonte:</span>
+            <select id="elemento" disabled>
+                <option value="h1">Título Principal</option>
+                <option value=".coluna:nth-of-type(1) h2">Cabeçalho Col 1</option>
+                <option value=".coluna:nth-of-type(1) .conteudo">Texto Col 1</option>
+                <option value=".coluna:nth-of-type(2) h2">Cabeçalho Col 2</option>
+                <option value=".coluna:nth-of-type(2) .conteudo">Texto Col 2</option>
+                <option value=".coluna:nth-of-type(3) h2">Cabeçalho Col 3</option>
+                <option value=".coluna:nth-of-type(3) .conteudo">Texto Col 3</option>
+                <option value=".coluna:nth-of-type(4) h2">Cabeçalho Col 4</option>
+                <option value=".coluna:nth-of-type(4) .conteudo">Texto Col 4</option>
+            </select>
+            <label for="tamanhoFonte" class="label">Tamanho:</label>
+            <input type="number" id="tamanhoFonte" value="" min="8" max="72" disabled>
+            <button id="restaurarEstilo" class="restore-btn btn-compact" disabled title="Restaurar Fonte Padrão">↺</button>
+        </div>
+
+        <!-- Grupo: Editar Elemento Selecionado (Imagem/Texto) -->
+        <div class="control-group image-controls">
+            <span class="label">Editar:</span>
+            <button id="img-up" title="Mover Cima" disabled>↑</button>
+            <button id="img-down" title="Mover Baixo" disabled>↓</button>
+            <button id="img-left" title="Mover Esquerda" disabled>←</button>
+            <button id="img-right" title="Mover Direita" disabled>→</button>
+            <button id="img-bigger" title="Aumentar" disabled>+</button>
+            <button id="img-smaller" title="Diminuir" disabled>-</button>
+            <button id="img-restore" class="restore-btn btn-compact" title="Restaurar Posição/Tamanho Original" disabled>↺</button>
+            <button id="img-delete" class="delete-btn btn-compact" title="Deletar Item Selecionado" disabled>🗑️</button>
+        </div>
+
+        <!-- Grupo: Adicionar Elementos (ícones SVG alinhados aos botões "Ajustes") -->
+        <div class="control-group add-elements">
+            <span class="label">Adicionar/Editar:</span>
+            <button type="button" id="add-image-btn" class="btn-compact btn-add-sq btn-add-image" title="Adicionar Nova Imagem" aria-label="Adicionar imagem">
+                <svg class="btn-icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            </button>
+            <input type="file" id="new-image-input" accept="image/*" style="display: none;">
+            <button type="button" id="add-text-btn" class="btn-compact btn-add-sq btn-add-text" title="Adicionar Bloco de Texto" aria-label="Adicionar bloco de texto">
+                <svg class="btn-icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 4v3h5.5v12h3V7H19V4H5z"/></svg>
+            </button>
+            <button type="button" id="edit-markdown-btn" class="btn-compact btn-add-sq btn-add-md" title="Editar Markdown Original" aria-label="Editar Markdown">
+                <svg class="btn-icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+            </button>
+        </div>
+
+        <!-- Grupo: Salvar/Carregar Ajustes do Preview -->
+        <div class="control-group save-load-preview">
+            <span class="label">Ajustes:</span>
+            <button id="loadPreviewStateBtn" title="Carregar ajustes de um arquivo local (substitui sessão do servidor)" style="background-color: #17a2b8; color: white;" class="btn-compact"><svg class="btn-icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg></button>
+            <input type="file" id="loadPreviewStateInput" accept=".json,.zip,application/zip" style="display: none;">
+            <button id="exportPreviewStateBtn" title="Exportar ajustes atuais para um arquivo local" style="background-color: #ffc107; color: #333;" class="btn-compact"><svg class="btn-icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></button>
+        </div>
+    </div>
+
+    <iframe id="previewFrame" src="{{ url_for('view_file', filename=report_filename) }}" title="Preview do Relatório"></iframe>
+
+    <input type="hidden" id="originalMdFilename" value="{{ original_md_filename or '' }}">
+    <input type="hidden" id="reportFilename" value="{{ report_filename }}">
+    <input type="hidden" id="selectedTemplateName" value="{{ selected_template_name or '' }}">
+
+    <script>
+        const imagePaths = JSON.parse('{{ image_paths | tojson | safe }}');
+        const downloadUrl = "{{ url_for('download_custom_file', filename=report_filename) }}";
+        const markdownMapping = JSON.parse('{{ markdown_mapping | tojson | safe }}');
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <script src="{{ url_for('static', filename='js/modulo-util-aplicar-formatacao-markdown-selecao-textarea-edicao-pdfgenerator.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/modulo-util-contexto-cursor-markdown-pdfgenerator.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/modulo-util-localizar-linha-markdown-ao-clicar-preview-pdfgenerator.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/modulo-sincronizacao-espelho-cursor-textarea-markdown-editor-pdfgenerator.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/modulo-sincronizacao-espelhamento-editor-para-preview-markdown-pdfgenerator.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/modulo-historico-undo-redo-markdown-editor-modal-pdfgenerator.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/preview-state-utils.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/preview-iframe-interaction-utilities.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/preview-text-block-management.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/preview-main-logic-and-event-handlers.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/preview-markdown-editor.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/preview-local-file-operations.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/preview-reset-logic.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/preview-session-management.js') }}" defer></script>
+
+    <!-- Modal editor Markdown (layout Transcribrothers) -->
+    <div id="markdown-editor-modal" class="tb-modal-md-edit-overlay" style="display: none;" aria-hidden="true">
+        <div class="tb-modal-md-edit-painel" role="dialog" aria-modal="true" aria-labelledby="markdown-modal-titulo">
+            <header class="tb-modal-md-edit-cabecalho">
+                <div>
+                    <h2 id="markdown-modal-titulo">Editar Markdown do relatório</h2>
+                    <p class="tb-modal-md-edit-sub">
+                        Duas colunas: editor e pré-visualização ao vivo. Use os títulos do mapeamento abaixo nas colunas do sprint review.
+                        Espelhamento automático (switch) ou <kbd>Ctrl+Shift+P</kbd> para alinhar o preview ao cursor. Imagens embutidas aparecem como marcadores editáveis.
+                    </p>
+                    <details id="markdown-mapping-info" class="pdf-md-edit-mapeamento-colunas">
+                        Carregando mapeamento de colunas…
+                    </details>
+                </div>
+                <button type="button" id="markdown-modal-close-btn" class="tb-modal-md-edit-fechar" aria-label="Fechar edição">×</button>
+            </header>
+
+            <div id="markdown-mobile-bar" class="tb-modal-md-edit-barra-mobile" hidden>
+                <button type="button" id="markdown-mobile-toggle-btn" class="pdf-md-edit-linkbtn">Ver preview</button>
+            </div>
+
+            <div id="markdown-modal-corpo" class="tb-modal-md-edit-corpo tb-modal-md-edit-corpo--mobile-editor">
+                <div class="tb-modal-md-edit-col tb-modal-md-edit-col-editor">
+                    <div class="tb-modal-md-edit-col-titulo-linha tb-modal-md-edit-col-titulo-linha-editor">
+                        <div class="tb-modal-md-edit-col-titulo-linha-acoes-editor tb-modal-md-edit-col-titulo-linha-acoes-editor--sem-titulo-coluna">
+                            <div id="markdown-format-toolbar" class="tb-modal-md-edit-barra-formatacao-md" role="toolbar" aria-label="Formatação Markdown"></div>
+                            <label class="tb-modal-md-edit-switch-espelhamento-preview tb-modal-md-edit-switch-espelhamento-preview--compacto" title="Espelhar preview automaticamente ao editar">
+                                <input type="checkbox" id="markdown-espelhar-preview-switch" role="switch" class="tb-modal-md-edit-switch-espelhamento-preview-input" checked />
+                                <span class="tb-modal-md-edit-switch-espelhamento-preview-pista" aria-hidden="true"></span>
+                            </label>
+                            <button type="button" id="markdown-espelhar-agora-btn" class="tb-modal-md-edit-barra-formatacao-btn tb-modal-md-edit-btn-espelhar-agora" title="Espelhar agora (Ctrl+Shift+P)" aria-label="Espelhar preview agora">
+                                <svg class="tb-modal-md-edit-icone-espelhar-agora" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.5" y="3" width="5" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.25"/><rect x="9.5" y="3" width="5" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M7 8h1.2M8.1 7.1 9.2 8 8.1 8.9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p id="markdown-editor-contexto" class="tb-modal-md-edit-contexto" aria-live="polite">Linha 1 · Parágrafo · Antes da primeira seção ##</p>
+                    <div class="tb-modal-md-edit-editor-envoltorio-scroll">
+                        <textarea id="markdown-textarea" class="tb-modal-md-edit-textarea" aria-label="Editar Markdown do relatório" spellcheck="false" placeholder="Carregando conteúdo…"></textarea>
+                    </div>
+                </div>
+                <div class="tb-modal-md-edit-col tb-modal-md-edit-col-preview">
+                    <div class="tb-modal-md-edit-col-titulo-linha tb-modal-md-edit-col-titulo-linha-preview">
+                        <h3 class="tb-modal-md-edit-col-titulo">Pré-visualização</h3>
+                        <span id="markdown-preview-badge-cursor" class="tb-modal-md-edit-preview-badge-cursor" aria-live="polite">Bloco · linha 1</span>
+                        <span class="tb-modal-md-edit-preview-dica-clique">Clique em um trecho para ir à linha no Markdown</span>
+                    </div>
+                    <div class="tb-modal-md-edit-preview-envoltorio-scroll">
+                        <div id="markdown-preview-scroll" class="tb-modal-md-edit-preview-scroll pdf-md-edit-preview-relatorio tb-mdwrap tb-modal-md-edit-preview-scroll--clicavel" role="presentation"></div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="tb-modal-md-edit-rodape">
+                <button type="button" id="markdown-cancel-btn" class="pdf-md-edit-linkbtn">Cancelar</button>
+                <button type="button" id="markdown-save-btn" class="pdf-md-edit-primary">Salvar alterações e atualizar preview</button>
+            </footer>
+        </div>
+    </div>
+
+    <div id="markdown-discard-confirm-overlay" class="tb-modal-md-edit-overlay" hidden style="display: none; z-index: 12000;">
+        <div class="tb-modal-md-edit-painel" style="width: min(96vw, 480px); height: auto; max-height: none;" role="alertdialog" aria-labelledby="markdown-discard-titulo">
+            <header class="tb-modal-md-edit-cabecalho">
+                <h2 id="markdown-discard-titulo">Descartar alterações?</h2>
+                <p class="tb-modal-md-edit-sub">Há alterações no Markdown que ainda não foram guardadas. Se fechar agora, perderá essas mudanças.</p>
+            </header>
+            <footer class="tb-modal-md-edit-rodape">
+                <button type="button" id="markdown-discard-cancel-btn" class="pdf-md-edit-linkbtn">Continuar a editar</button>
+                <button type="button" id="markdown-discard-confirm-btn" class="pdf-md-edit-primary">Descartar e fechar</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Container para a notificação Toast -->
+    <div id="toast-notification"></div>
+
+    <!-- == Adicionado: Elemento do Overlay de Drop == -->
+    <div id="drop-overlay">Solte a imagem aqui!</div>
+    <!-- ========================================= -->
+
+<script>
+    // REGISTRA O LISTENER PARA mainLogicReady IMEDIATAMENTE
+    let isMainLogicReadyForEarlyAccess = false; // Nova flag para uso dentro do DOMContentLoaded
+    let attemptRunLogicFromMainReadyCallback = null; // Para guardar a função a ser chamada pelo listener global
+
+    document.addEventListener('mainLogicReady', () => {
+        console.log("LOG (PreviewHTML - Evento Global mainLogicReady): Evento 'mainLogicReady' RECEBIDO.");
+        isMainLogicReadyForEarlyAccess = true;
+        // Se a callback (attemptRunIframeDependentLogicInternal) já foi definida pelo DOMContentLoaded, chama-a
+        if (typeof attemptRunLogicFromMainReadyCallback === 'function') {
+            console.log("LOG (PreviewHTML - Evento Global mainLogicReady): Chamando callback de lógica dependente.");
+            attemptRunLogicFromMainReadyCallback();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const iframe = document.getElementById('previewFrame'); 
+        console.log("LOG (PreviewHTML - DOMContentLoaded): Script principal ÚNICO DOMContentLoaded iniciado.");
+        
+        let iframeLoadLogicHasRun = false; 
+        let isIframeLoaded = false;
+        // A flag isMainLogicReady será atualizada pela attemptRunIframeDependentLogicInternal
+        // usando isMainLogicReadyForEarlyAccess
+
+        // Elementos do DOM e Globais para lógica de save/load/reset
+        const reportFilenameHidden = document.getElementById('reportFilename');
+        const savePreviewStateBtn = document.getElementById('savePreviewStateBtn');
+        const loadPreviewStateBtn = document.getElementById('loadPreviewStateBtn');
+        const loadPreviewStateInput = document.getElementById('loadPreviewStateInput');
+        const exportPreviewStateBtn = document.getElementById('exportPreviewStateBtn');
+        const resetPreviewAdjustmentsBtn = document.getElementById('resetPreviewAdjustmentsBtn');
+
+        // <<< A LÓGICA DE SALVAMENTO/CARREGAMENTO DA SESSÃO FOI MOVIDA PARA 'preview-session-management.js' >>>
+
+        function attemptRunIframeDependentLogicInternal() {
+            // Usa o valor de isMainLogicReadyForEarlyAccess que foi setado pelo listener global do evento
+            const currentMainLogicReadyState = isMainLogicReadyForEarlyAccess;
+
+            if (isIframeLoaded && currentMainLogicReadyState && !iframeLoadLogicHasRun) {
+                iframeLoadLogicHasRun = true;
+                console.log("LOG (PreviewHTML - attemptRunInternal): Iframe PRONTO e MainLogic PRONTO. Executando lógica dependente.");
+                
+                if (typeof window.textBlockManager?.rebuildTextBlocksUIFromCurrentData === 'function') {
+                    try { window.textBlockManager.rebuildTextBlocksUIFromCurrentData(); } catch (e) { console.error('Erro no rebuildTextBlocksUIFromCurrentData', e);}
+                } else { console.warn("WARN (PreviewHTML - attemptRunInternal): textBlockManager...rebuildTextBlocksUIFromCurrentData não disponível.");}
+                
+                if (typeof window.sessionManager?.loadStateTracked === 'function') {
+                    window.sessionManager.loadStateTracked();
+                } else if (typeof window.sessionManager?.loadState === 'function') {
+                    window.sessionManager.loadState();
+                } else {
+                    console.error("ERRO (PreviewHTML - attemptRunInternal): Gerenciador de sessão (loadState) não encontrado.");
+                }
+            } else {
+                console.log(`LOG (PreviewHTML - attemptRunInternal): Ainda não pronto. IframeLoaded: ${isIframeLoaded}, MainLogicReady (via early access flag): ${currentMainLogicReadyState}, LogicHasRun: ${iframeLoadLogicHasRun}`);
+            }
+        }
+        
+        // Atribui a função interna à callback que o listener global de 'mainLogicReady' pode chamar
+        attemptRunLogicFromMainReadyCallback = attemptRunIframeDependentLogicInternal;
+
+        if (iframe) {
+            iframe.addEventListener('load', function() {
+                console.log("LOG (PreviewHTML - Iframe LOAD Event): Evento LOAD do iframe disparado.");
+                isIframeLoaded = true;
+                iframeLoadLogicHasRun = false;
+                attemptRunIframeDependentLogicInternal();
+            });
+            setTimeout(() => {
+                if (iframe.contentWindow && iframe.contentWindow.document && iframe.contentWindow.document.readyState === 'complete' && !isIframeLoaded) {
+                    console.log("LOG (PreviewHTML - Iframe Fallback): Iframe parece completo (readyState). Marcando como carregado e tentando lógica.");
+                    isIframeLoaded = true;
+                    attemptRunIframeDependentLogicInternal();
+                }
+            }, 1500);
+        } else { 
+            console.warn('WARN (PreviewHTML - DOMContentLoaded): Iframe não encontrado.'); 
+            isIframeLoaded = true; 
+        }
+
+        // Se o evento 'mainLogicReady' já disparou (isMainLogicReadyForEarlyAccess é true)
+        // E o DOMContentLoaded acabou de rodar, tenta executar a lógica dependente.
+        // Isso cobre o caso onde 'mainLogicReady' chega antes do DOMContentLoaded terminar completamente.
+        if (isMainLogicReadyForEarlyAccess) {
+             console.log("LOG (PreviewHTML - DOMContentLoaded Check): 'mainLogicReady' parece já ter ocorrido (early flag). Tentando rodar lógica dependente.");
+             attemptRunIframeDependentLogicInternal();
+        }
+        
+        // <<< OS EVENT LISTENERS DOS BOTÕES FORAM MOVIDOS PARA MÓDULOS DEDICADOS >>>
+
+    }); // Fim do único DOMContentLoaded
+</script>
+
+<!-- O segundo script <DOMContentLoaded> foi removido ou está vazio -->
+
+</body>
+</html> 

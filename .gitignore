@@ -1,0 +1,21 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Artefatos gerados em runtime
+generated_html/
+uploads/
+graficos_gerados/
+
+# Ambiente / segredos
+.env
+.env.local
+
+# Editor / OS
+.DS_Store
+Thumbs.db

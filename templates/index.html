@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferramentas de Documentos</title> {# Título mais genérico #}
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 30px;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Alinha ao topo para colunas de alturas diferentes */
+            min-height: 100vh;
+            box-sizing: border-box;
+            margin: 0;
+        }
+        .main-container { /* Novo container para as duas colunas */
+            display: flex;
+            gap: 40px; /* Espaço entre as colunas */
+            width: 100%;
+            max-width: 1100px; /* Aumentar largura máxima */
+            justify-content: center;
+        }
+        .service-column { /* Estilo para cada coluna de serviço */
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            flex: 1; /* Faz as colunas dividirem o espaço */
+            min-width: 400px; /* Largura mínima */
+            max-width: 500px; /* Largura máxima individual */
+        }
+        h1, h2 { /* Estilo títulos */
+            color: #0056b3;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+        }
+        h2 {
+             font-size: 1.5em; /* Título de serviço um pouco menor */
+             margin-top: 0;
+        }
+        form p {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        input[type="file"],
+        input[type="text"], /* Estilo para inputs de texto */
+        select {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #fff;
+            box-sizing: border-box;
+            margin-bottom: 5px;
+        }
+        input[type="file"] {
+             cursor: pointer;
+             /* width: calc(100% - 22px); Removido ajuste específico */
+        }
+        input[type="file"]::file-selector-button {
+            margin-right: 10px;
+            padding: 8px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        input[type="file"]::file-selector-button:hover {
+            background-color: #0056b3;
+        }
+        input[type="submit"] {
+            background-color: #28a745;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background-color 0.2s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+        input[type="submit"]:hover {
+            background-color: #218838;
+        }
+        #drop-zone {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 15px;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+            background-color: #fafafa;
+        }
+        #drop-zone.dragover {
+            border-color: #007bff;
+            background-color: #e9f5ff;
+            color: #555;
+        }
+        #file-list {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #555;
+            max-height: 100px;
+            overflow-y: auto;
+            background: #f8f8f8;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        #file-list div {
+            padding: 2px 0;
+        }
+        .hidden-input {
+             position: absolute;
+             width: 1px;
+             height: 1px;
+             padding: 0;
+             margin: -1px;
+             overflow: hidden;
+             clip: rect(0, 0, 0, 0);
+             white-space: nowrap;
+             border-width: 0;
+        }
+        label[for="image_files"] {
+            cursor: pointer;
+            display: inline-block;
+            text-decoration: underline;
+            color: #007bff;
+            margin-top: 10px;
+        }
+        label[for="image_files"]:hover {
+            color: #0056b3;
+        }
+        .flash-messages {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            width: 100%; /* Ocupa largura da coluna */
+            position: absolute; /* Para centralizar abaixo do título geral */
+            left: 0;
+            right: 0;
+            top: 80px; /* Ajuste conforme necessário */
+            text-align: center;
+        }
+        .flash-messages li {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: inline-block; /* Para não ocupar a largura toda */
+        }
+        .top-title { /* Título geral da página */
+             width: 100%;
+             text-align: center;
+             margin-bottom: 40px; /* Espaço antes das colunas */
+        }
+        /* Classe para esconder/mostrar formulários */
+        .hidden-form {
+            display: none;
+        }
+        /* Adiciona estilos para feedback de Drag and Drop na lista */
+        #file-list .file-item.dragging {
+            opacity: 0.5;
+            background-color: #e0e0e0;
+        }
+        #file-list .file-item.drag-over {
+            border-top: 2px solid #007bff; /* Linha azul acima de onde vai dropar */
+        }
+        /* Estilo para o ícone de informação */
+        #template-info-icon {
+            display: inline-block;
+            margin-left: 10px;
+            cursor: pointer;
+            color: #007bff;
+            font-weight: bold;
+            border: 1px solid #007bff;
+            border-radius: 50%; /* Círculo */
+            width: 20px;
+            height: 20px;
+            line-height: 18px; /* Ajuste para centralizar o 'i' */
+            text-align: center;
+            font-size: 0.8em;
+        }
+        #template-info-icon:hover {
+            background-color: #007bff;
+            color: white;
+        }
+        /* Estilos para o Modal de Preview do Template */
+        #template-preview-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            display: none; /* Começa escondido */
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px; /* Espaço nas bordas */
+            box-sizing: border-box;
+        }
+        #template-preview-content {
+            background-color: white;
+            padding: 20px 30px;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: auto;
+            max-width: 90%;
+            max-height: 90%;
+            overflow: auto; /* Scroll se necessário */
+            position: relative; /* Para posicionar o botão fechar */
+        }
+        #template-preview-content h4 {
+             margin-top: 0; margin-bottom: 15px; color: #0056b3;
+             border-bottom: 1px solid #eee; padding-bottom: 10px;
+        }
+        #template-preview-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #aaa;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        #template-preview-close-btn:hover { color: #333; }
+        /* Estilos simples para o preview gerado */
+        .preview-h1 { font-size: 1.5em; margin-bottom: 15px; text-align: center; background: #f0f0f0; padding: 10px; }
+        .preview-columns { display: flex; gap: 15px; border: 1px dashed #ccc; padding: 15px; }
+        .preview-column { flex: 1; border: 1px solid #eee; padding: 10px; background: #f8f8f8; }
+        .preview-column h5 { margin: 0 0 10px 0; padding-bottom: 5px; border-bottom: 1px dotted #ddd; font-size: 1em; }
+        .preview-field { margin-bottom: 8px; font-size: 0.9em; }
+        .preview-field strong { color: #555; }
+    </style>
+</head>
+<body>
+    {# Mensagens Flash movidas para o topo #}
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <ul class="flash-messages">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+            </ul>
+          {% endif %}
+    {% endwith %}
+
+    <div class="main-container">
+
+        <!-- Coluna 1: Ferramenta Principal (Relatório ou Capa) -->
+        <div class="service-column">
+            <h2>Gerador de Documentos</h2>
+
+            <!-- 1. Seletor de Template (Primeiro passo) -->
+            <p style="text-align: left;">
+                <label for="template-selector">1. Escolha o tipo de documento:</label>
+                {# Container Flex para alinhar Select e Ícone #}
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    {# Select agora tem flex-grow em vez de width: 100% #}
+                    <select name="selected_template_main" id="template-selector" required style="flex-grow: 1; width: auto;"> {# Override width:100% e adiciona flex-grow #}
+                    {# Usar a variável 'templates' passada pela rota Python #}
+                    {% if templates %}
+                        {% for template_file in templates %}
+                            <option value="{{ template_file }}" {% if template_file == 'report_template.html' %}selected{% endif %}>
+                                {% if template_file == 'report_template.html' %}Relatório de Sprint{% endif %}
+                                {% if template_file == 'capa.html' %}Capa Simples{% endif %}
+                            </option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="" disabled selected>Nenhum template encontrado</option>
+                    {% endif %}
+                </select>
+                    {# Ícone movido para DENTRO do container flex, APÓS o select #}
+                    <span id="template-info-icon" title="Ver estrutura do template">i</span>
+                </div>
+                <div id="template-info-display" style="margin-top: 10px; font-size: 0.85em; color: #666;"></div>
+            </p>
+
+            <!-- 2. Formulário para Relatório de Sprint (inicialmente visível se report_template for padrão) -->
+            <form method="post" action="{{ url_for('gerar_relatorio') }}" enctype="multipart/form-data" id="report-form" class=""> {# Remove hidden-form se for padrão #}
+                 <!-- O 'select' de template foi movido para cima -->
+                 <input type="hidden" name="selected_template" id="report-form-template-hidden"> {# Input hidden para enviar o template #}
+                 <input type="hidden" name="project_filename" id="project-filename-hidden"> {# NOVO: Input hidden para o nome do arquivo de projeto #}
+                 <p>
+                    <label for="titulo_relatorio_input" class="form-label">2. Título Principal do Relatório:</label>
+                    {# *** MODIFICADO: Valor pré-preenchido (value) dinâmico com data *** #}
+                    <input type="text" id="titulo_relatorio_input" name="titulo_relatorio" class="form-control" value="Report Sprint Review ({{ report_title_date_str | default('DD/MM/YYYY') }})" required>
+                </p>
+
+                {# *** MODIFICADO: Removido fieldset/legend, usando p/label como outros passos *** #}
+                <p> {# Novo <p> para agrupar o label e os inputs #}
+                    <label>3. Títulos das Colunas de Conteúdo:</label> {# Label padrão como os outros #}
+                    {# Div da grade de inputs mantida, mas sem fieldset #}
+                    {# *** MODIFICADO: Adicionada borda e padding à div dos inputs *** #}
+                    <div style="margin-top: 5px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; border: 1px solid #ddd; border-radius: 4px; padding: 15px;">
+                        <p style="margin-bottom: 0;">
+                            <label for="coluna1_titulo_input" class="form-label" style="font-size: 0.9em;">Coluna 1:</label>
+                            <input type="text" id="coluna1_titulo_input" name="coluna1_titulo" class="form-control form-control-sm" placeholder="Ex: Entregáveis" value="Entregáveis">
+                        </p>
+                        <p style="margin-bottom: 0;">
+                            <label for="coluna2_titulo_input" class="form-label" style="font-size: 0.9em;">Coluna 2:</label>
+                            <input type="text" id="coluna2_titulo_input" name="coluna2_titulo" class="form-control form-control-sm" placeholder="Ex: Projetos" value="Projetos">
+                        </p>
+                        <p style="margin-bottom: 0;">
+                            <label for="coluna3_titulo_input" class="form-label" style="font-size: 0.9em;">Coluna 3:</label>
+                            <input type="text" id="coluna3_titulo_input" name="coluna3_titulo" class="form-control form-control-sm" placeholder="Ex: Manut. Concluída" value="Manutenção Concluída">
+                        </p>
+                        <p style="margin-bottom: 0;">
+                            <label for="coluna4_titulo_input" class="form-label" style="font-size: 0.9em;">Coluna 4:</label>
+                            <input type="text" id="coluna4_titulo_input" name="coluna4_titulo" class="form-control form-control-sm" placeholder="Ex: Manut. Não Concluída" value="Manutenção Não Concluída">
+                        </p>
+                    </div>
+                     <small class="form-text text-muted" style="font-size: 0.8em; display: block;">Estes serão os títulos exibidos no relatório final. O conteúdo virá das seções correspondentes (### Título) no Markdown, se você anexar um arquivo; se não, é gerado um esqueleto vazio que pode ser preenchido no preview.</small>
+                 </p>
+                {# *** FIM MODIFICAÇÃO *** #}
+
+                <p>
+                    <label for="markdown_file" class="form-label">4. Arquivo Markdown (.md) (opcional):</label>
+                    <input type="file" name="markdown_file" id="markdown_file" accept=".md">
+                </p>
+                <p>
+                    <label>5. Adicione Imagens (opcional):</label>
+                    <div id="drop-zone">
+                        Arraste e solte as imagens aqui,<br>ou <label for="image_files">clique para selecionar</label>.<br>
+                        (Você também pode colar imagens - Ctrl+V)
+                        <input type="file" name="image_files" id="image_files" accept="image/*" multiple class="hidden-input">
+                    </div>
+                    <div id="file-list"></div>
+                </p>
+                <p><input type="submit" value="Gerar Relatório"></p>
+            </form>
+
+            <!-- 3. Formulário para Capa (inicialmente oculto) -->
+            <form method="post" action="{{ url_for('gerar_capa') }}" enctype="multipart/form-data" id="cover-form" class="hidden-form">
+                 <input type="hidden" name="selected_template" value="capa.html"> {# Envia que é a capa #}
+                 <p>
+                    <label for="cover_title">2. Título Principal:</label>
+                    <input type="text" name="cover_title" id="cover_title" value="Diretoria de Tecnologia" required>
+                </p>
+                 <p>
+                    <label for="cover_subtitle">3. Subtítulo:</label>
+                    <input type="text" name="cover_subtitle" id="cover_subtitle" value="Report sprint review" required>
+                </p>
+                 <p>
+                    <label for="cover_author">4. Autor:</label>
+                    <input type="text" name="cover_author" id="cover_author" value="por Humberto Borges Ribeiro" required>
+                </p>
+                 <p>
+                    <label for="cover_version">5. Versão (Rodapé):</label>
+                    <input type="text" name="cover_version" id="cover_version" value="Report v.1.0" required>
+                </p>
+                 <p>
+                    <label for="cover_date">6. Data (Rodapé):</label>
+                    {# Usar a variável passada pelo Flask #}
+                    <input type="text" name="cover_date" id="cover_date" value="{{ current_date_str | default('Data') }}" required>
+                </p>
+                <p><input type="submit" value="Gerar Capa"></p>
+            </form>
+        </div>
+
+        <!-- Coluna 2: Mesclar PDFs -->
+        <div class="service-column">
+            <h2>Mesclar Arquivos PDF</h2>
+            <form method="post" action="{{ url_for('merge_pdfs') }}" enctype="multipart/form-data" id="merge-form">
+                {# *** MODIFICADO: Adicionada Drop Zone e Lista de Arquivos para PDFs *** #}
+                <p>
+                    <label>1. Adicione os arquivos PDF:</label>
+                    <div id="pdf-drop-zone" style="border: 2px dashed #ccc; border-radius: 8px; padding: 30px; text-align: center; color: #aaa; margin-bottom: 15px; transition: border-color 0.3s ease, background-color 0.3s ease; background-color: #fafafa;">
+                        Arraste e solte os PDFs aqui,<br>ou <label for="pdfs_to_merge" style="cursor: pointer; text-decoration: underline; color: #007bff;">clique para selecionar</label>.
+                        {# O input original agora está escondido #}
+                        <input type="file" name="pdfs_to_merge" id="pdfs_to_merge" accept=".pdf" multiple class="hidden-input">
+                    </div>
+                    <div id="pdf-file-list" style="margin-top: 10px; font-size: 0.9em; color: #555; max-height: 150px; overflow-y: auto; background: #f8f8f8; padding: 5px 10px; border-radius: 4px;">
+                         Nenhum PDF adicionado.
+                    </div>
+                </p>
+                 <p>
+                    <label>2. Ordem de Mesclagem:</label>
+                    <span style="font-size: 0.9em; color: #555;">Arraste os arquivos na lista acima para definir a ordem final.</span> {# Texto atualizado #}
+                 </p>
+                <p><input type="submit" value="Mesclar PDFs"></p>
+            </form>
+
+            <hr style="margin: 18px 0; border: none; border-top: 1px solid #eee;">
+            <div>
+                <h3 style="margin: 0 0 8px 0; font-size: 1.05em; color: #555;">Manutenção</h3>
+                <p style="margin: 0 0 10px 0; font-size: 0.9em; color: #777;">
+                    Remove arquivos gerados em <code>generated_html</code> e dados em <code>project_data</code>.
+                </p>
+                <button type="button" id="cleanup-generated-btn" style="background-color:#dc3545; color:#fff;">
+                    Limpar Arquivos Gerados
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Seletores ---
+        const templateSelector = document.getElementById('template-selector');
+        const reportForm = document.getElementById('report-form');
+        const coverForm = document.getElementById('cover-form');
+        const reportFormTemplateHidden = document.getElementById('report-form-template-hidden'); // Input hidden no form do relatório
+        const markdownFileInput = document.getElementById('markdown_file'); // <<< NOVO SELETOR
+        const projectFilenameHiddenInput = document.getElementById('project-filename-hidden'); // <<< NOVO SELETOR
+        const cleanupGeneratedBtn = document.getElementById('cleanup-generated-btn');
+
+        // --- Funções de Visibilidade ---
+        function showReportForm() {
+            reportForm.classList.remove('hidden-form');
+            coverForm.classList.add('hidden-form');
+            // Atualiza o valor do template no input hidden do form de relatório
+            if(templateSelector.value !== 'capa.html') {
+                 reportFormTemplateHidden.value = templateSelector.value;
+            }
+        }
+
+        function showCoverForm() {
+            reportForm.classList.add('hidden-form');
+            coverForm.classList.remove('hidden-form');
+        }
+
+        // --- Event Listener para o Seletor ---
+        templateSelector.addEventListener('change', () => {
+            const selectedValue = templateSelector.value;
+            if (selectedValue === 'capa.html') {
+                showCoverForm();
+            } else {
+                showReportForm();
+            }
+        });
+
+        // --- Estado Inicial ---
+        // Chama a função correta na carga inicial da página baseado no valor selecionado
+        if (templateSelector.value === 'capa.html') {
+            showCoverForm();
+        } else {
+            showReportForm();
+        }
+
+        // <<< NOVO: Listener para o input do arquivo Markdown >>>
+        if (markdownFileInput && projectFilenameHiddenInput) {
+            markdownFileInput.addEventListener('change', () => {
+                if (markdownFileInput.files && markdownFileInput.files.length > 0) {
+                    const mdFile = markdownFileInput.files[0];
+                    const mdFilename = mdFile.name;
+                    let projectFilename = '';
+                    if (mdFilename.toLowerCase().endsWith('.md')) {
+                        projectFilename = mdFilename.substring(0, mdFilename.length - 3) + '.project.json';
+                    } else {
+                        projectFilename = mdFilename + '.project.json'; // Fallback se não terminar com .md
+                    }
+                    projectFilenameHiddenInput.value = projectFilename;
+                    console.log(`LOG: Nome do arquivo de projeto definido para: ${projectFilename}`);
+                } else {
+                    projectFilenameHiddenInput.value = ''; // Limpa se nenhum arquivo for selecionado
+                    console.log("LOG: Campo do arquivo Markdown limpo, nome do projeto indefinido.");
+                }
+            });
+        } else {
+            if (!markdownFileInput) console.warn("WARN: Input de arquivo Markdown (markdown_file) não encontrado.");
+            if (!projectFilenameHiddenInput) console.warn("WARN: Input hidden para nome de projeto (project-filename-hidden) não encontrado.");
+        }
+        // <<< FIM NOVO >>>
+
+        if (cleanupGeneratedBtn) {
+            cleanupGeneratedBtn.addEventListener('click', async () => {
+                const confirmationMessage = "Tem certeza que deseja limpar os arquivos gerados?\n\n" +
+                    "Isso irá apagar os HTMLs gerados e os dados de sessão em project_data.\n" +
+                    "Ação irreversível.";
+                if (!window.confirm(confirmationMessage)) return;
+
+                cleanupGeneratedBtn.disabled = true;
+                const previousText = cleanupGeneratedBtn.textContent;
+                cleanupGeneratedBtn.textContent = "Limpando...";
+                try {
+                    const response = await fetch('/api/cleanup_generated_artifacts', { method: 'POST' });
+                    const data = await response.json();
+                    if (!response.ok || !data.success) {
+                        const details = Array.isArray(data.errors) && data.errors.length
+                            ? `\n\nDetalhes:\n- ${data.errors.join('\n- ')}`
+                            : '';
+                        throw new Error((data.message || data.error || `Erro HTTP ${response.status}`) + details);
+                    }
+                    alert(data.message || "Limpeza concluída com sucesso.");
+                } catch (error) {
+                    alert(`Falha ao limpar arquivos gerados:\n${error.message}`);
+                } finally {
+                    cleanupGeneratedBtn.disabled = false;
+                    cleanupGeneratedBtn.textContent = previousText;
+                }
+            });
+        }
+
+        // --- Script para Drag & Drop, Clique e Paste de imagens ---
+        const dropZone = document.getElementById('drop-zone');
+        const imageFilesInput = document.getElementById('image_files'); // Input real (hidden)
+        const fileListContainer = document.getElementById('file-list'); // Div para mostrar a lista (ID CORRETO)
+        let uploadedImageFiles = []; // Array central para gerenciar os File objects
+
+        // *** NOVO: Seletores e Array para PDFs ***
+        const pdfDropZone = document.getElementById('pdf-drop-zone');
+        const pdfsToMergeInput = document.getElementById('pdfs_to_merge'); // Input real (hidden) de PDF
+        const pdfFileListContainer = document.getElementById('pdf-file-list'); // Div para mostrar a lista de PDFs
+        let uploadedPdfFiles = []; // Array central para gerenciar os File objects de PDF
+        // *** FIM NOVO ***
+
+        // Adiciona ouvintes de eventos básicos para drag/drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+            // *** NOVO: Listeners para PDF Drop Zone ***
+            pdfDropZone.addEventListener(eventName, preventDefaults, false);
+        });
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+            // *** NOVO: Highlight para PDF Drop Zone ***
+            pdfDropZone.addEventListener(eventName, () => pdfDropZone.classList.add('dragover'), false);
+        });
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+             // *** NOVO: Remover Highlight para PDF Drop Zone ***
+            pdfDropZone.addEventListener(eventName, () => pdfDropZone.classList.remove('dragover'), false);
+        });
+
+        // Adiciona ouvintes principais
+        dropZone.addEventListener('drop', handleDrop, false);
+        imageFilesInput.addEventListener('change', handleInputChange, false);
+        document.body.addEventListener('paste', handlePaste, false); // O paste é geral no body
+
+        // *** NOVO: Listeners para PDF Drop Zone e Input ***
+        pdfDropZone.addEventListener('drop', handlePdfDrop, false);
+        pdfsToMergeInput.addEventListener('change', handlePdfInputChange, false);
+        // O listener de paste no body já existe, vamos modificar handlePaste
+        // *** FIM NOVO ***
+
+        // Função para lidar com arquivos do Drop (Imagens)
+        function handleDrop(event) {
+            console.log("LOG: Drop event handled.");
+            const dt = event.dataTransfer;
+            processFiles(dt.files);
+        }
+
+        // Função para lidar com arquivos do Input Change (Clique)
+        function handleInputChange(event) {
+            console.log("LOG: Input change event handled.");
+            const files = event.target.files;
+            if (files && files.length > 0) {
+                processFiles(files); // Processa os arquivos
+                event.target.value = null; // Limpa o input para permitir selecionar o mesmo arquivo
+            }
+        }
+
+         // Função para lidar com o Paste
+         function handlePaste(event) {
+             if (reportForm.classList.contains('hidden-form')) return;
+             let targetElement = event.target;
+             let isInRelevantArea = false;
+             while (targetElement && targetElement !== document.body) {
+                 if (targetElement === dropZone || targetElement === imageFilesInput || targetElement.closest('#drop-zone')) {
+                     isInRelevantArea = true;
+                     break;
+                 }
+                 // Adiciona checagem defensiva para evitar loop infinito se não houver parentElement
+                 if (targetElement.parentElement) {
+                 targetElement = targetElement.parentElement;
+                 } else {
+                    break; // Sai do loop se não houver mais pai
+                 }
+             }
+             if (!isInRelevantArea) {
+                console.log("LOG: Paste event ignored (outside relevant area).");
+                return;
+             }
+             console.log("LOG: Paste event handled in relevant area.");
+             const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+             let imagesToProcess = [];
+             let pdfsToProcess = [];
+             let foundFile = false;
+
+             for (let index in items) {
+                 const item = items[index];
+                 if (item.kind === 'file' && item.type.startsWith('image/')) {
+                    if (isInRelevantArea && !reportForm.classList.contains('hidden-form')) { // Só processa imagem se o form de relatório estiver ativo
+                     const blob = item.getAsFile();
+                     if (blob) {
+                         const timestamp = new Date().getTime();
+                         const extension = blob.type.split('/')[1] || 'png';
+                         const pastedFile = new File([blob], `pasted_image_${timestamp}.${extension}`, { type: blob.type });
+                            imagesToProcess.push(pastedFile);
+                            foundFile = true;
+                        }
+                    }
+                 } else if (item.kind === 'file' && item.type === 'application/pdf') {
+                    if (!reportForm.classList.contains('hidden-form')) continue; // Ignora PDF se o form de relatório estiver ativo
+                    const blob = item.getAsFile();
+                    if (blob) {
+                        // Para PDFs, tentamos usar o nome original se disponível, senão geramos um
+                        const filename = blob.name || `pasted_pdf_${new Date().getTime()}.pdf`;
+                        const pastedFile = new File([blob], filename , { type: blob.type });
+                        pdfsToProcess.push(pastedFile);
+                        foundFile = true;
+                     }
+                 }
+             }
+             if (foundFile) {
+                 if(imagesToProcess.length > 0) {
+                     processFiles(imagesToProcess);
+                 }
+                 if(pdfsToProcess.length > 0) {
+                     processPdfFiles(pdfsToProcess);
+                 }
+                  event.preventDefault();
+             }
+         }
+
+        // *** NOVO: Handlers e Processador para PDFs ***
+        function handlePdfDrop(event) {
+            console.log("LOG: PDF Drop event handled.");
+            const dt = event.dataTransfer;
+            processPdfFiles(dt.files);
+        }
+
+        function handlePdfInputChange(event) {
+            console.log("LOG: PDF Input change event handled.");
+            const files = event.target.files;
+            if (files && files.length > 0) {
+                processPdfFiles(files);
+                event.target.value = null; // Limpa o input
+            }
+        }
+
+        function processPdfFiles(files) {
+            if (!files || files.length === 0) return;
+
+            const newPdfFiles = Array.from(files).filter(file =>
+                file.type === 'application/pdf' && // Filtra especificamente por PDF
+                !uploadedPdfFiles.some(existingFile => existingFile.name === file.name && existingFile.size === file.size) // Evita duplicatas exatas
+            );
+
+            if (newPdfFiles.length > 0) {
+                console.log(`LOG: Processing ${newPdfFiles.length} new PDF file(s).`);
+                uploadedPdfFiles.push(...newPdfFiles); // Adiciona ao array de PDFs
+                updatePdfFileList(); // Atualiza a lista visual de PDFs
+            } else {
+                console.log("LOG: No new valid PDF files found to process.");
+            }
+        }
+        // *** FIM NOVO: Handlers e Processador para PDFs ***
+
+        // Função central para processar arquivos (de qualquer origem)
+        function processFiles(files) {
+            if (!files || files.length === 0) return;
+
+            const newImageFiles = Array.from(files).filter(file =>
+                file.type.startsWith('image/') &&
+                !uploadedImageFiles.some(existingFile => existingFile.name === file.name)
+            );
+
+            if (newImageFiles.length > 0) {
+                console.log(`LOG: Processing ${newImageFiles.length} new image file(s).`);
+                uploadedImageFiles.push(...newImageFiles); // Adiciona ao array GERENCIADO
+                updateFileList(); // Atualiza a lista visual para o usuário
+                // REMOVIDO: updateInputFiles(); Não precisamos mais sincronizar o input
+            } else {
+                console.log("LOG: No new valid image files found to process.");
+            }
+        }
+
+        // *** NOVO: Função para atualizar a lista visual de PDFs ***
+        function updatePdfFileList() {
+            pdfFileListContainer.innerHTML = ''; // Limpa a lista antiga
+            if (uploadedPdfFiles.length > 0) {
+                uploadedPdfFiles.forEach((file, index) => {
+                    const fileDiv = document.createElement('div');
+                    fileDiv.classList.add('pdf-file-item'); // Classe específica para PDFs
+                    fileDiv.setAttribute('draggable', 'true');
+                    fileDiv.dataset.index = index;
+                    fileDiv.style.display = 'flex';
+                    fileDiv.style.alignItems = 'center';
+                    fileDiv.style.justifyContent = 'space-between';
+                    fileDiv.style.marginBottom = '5px';
+                    fileDiv.style.padding = '3px 0';
+                    fileDiv.style.cursor = 'grab';
+
+                    const fileInfoContainer = document.createElement('div');
+                    fileInfoContainer.style.display = 'flex';
+                    fileInfoContainer.style.alignItems = 'center';
+                    fileInfoContainer.style.gap = '8px';
+
+                    // Ícone genérico para PDF
+                    const iconSpan = document.createElement('span');
+                    iconSpan.textContent = '📄'; // Emoji de documento
+                    iconSpan.style.fontSize = '1.5em';
+                    fileInfoContainer.appendChild(iconSpan);
+
+                    const fileNameSpan = document.createElement('span');
+                    fileNameSpan.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                    fileNameSpan.style.fontSize = '0.9em';
+                    fileInfoContainer.appendChild(fileNameSpan);
+
+                    fileDiv.appendChild(fileInfoContainer);
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.textContent = '✖';
+                    removeBtn.type = 'button';
+                    removeBtn.style.marginLeft = '10px';
+                    removeBtn.style.cursor = 'pointer';
+                    removeBtn.style.border = 'none';
+                    removeBtn.style.background = 'transparent';
+                    removeBtn.style.color = 'red';
+                    removeBtn.style.fontSize = '1.1em';
+                    removeBtn.onclick = () => {
+                        uploadedPdfFiles.splice(index, 1);
+                        updatePdfFileList(); // Re-renderiza a lista de PDFs
+                    };
+                    fileDiv.appendChild(removeBtn);
+
+                    // Adiciona listeners de drag para cada item PDF
+                    fileDiv.addEventListener('dragstart', handlePdfDragStart);
+                    fileDiv.addEventListener('dragend', handlePdfDragEnd);
+
+                    pdfFileListContainer.appendChild(fileDiv);
+                });
+            } else {
+                pdfFileListContainer.innerHTML = 'Nenhum PDF adicionado.'; // Mensagem inicial
+            }
+        }
+        // *** FIM NOVO ***
+
+        // Atualiza a lista de arquivos visível para o usuário
+        function updateFileList() {
+            fileListContainer.innerHTML = ''; // Limpa a lista antiga
+            if (uploadedImageFiles.length > 0) {
+                uploadedImageFiles.forEach((file, index) => {
+                    const fileDiv = document.createElement('div');
+                    fileDiv.classList.add('file-item'); // Adiciona classe para CSS e seleção
+                    fileDiv.setAttribute('draggable', 'true'); // <<< Torna arrastável
+                    fileDiv.dataset.index = index; // <<< Guarda o índice original no elemento
+                    fileDiv.style.display = 'flex';
+                    fileDiv.style.alignItems = 'center';
+                    fileDiv.style.justifyContent = 'space-between';
+                    fileDiv.style.marginBottom = '5px';
+                    fileDiv.style.padding = '3px 0';
+                    fileDiv.style.cursor = 'grab'; // Indica que é agarrável
+
+                    const fileInfoContainer = document.createElement('div');
+                    fileInfoContainer.style.display = 'flex';
+                    fileInfoContainer.style.alignItems = 'center';
+                    fileInfoContainer.style.gap = '8px';
+                    const thumbContainer = document.createElement('span');
+                    thumbContainer.style.display = 'inline-block';
+                    thumbContainer.style.width = '40px';
+                    thumbContainer.style.height = '40px';
+                    thumbContainer.style.lineHeight = '40px';
+                    thumbContainer.style.textAlign = 'center';
+                    thumbContainer.style.fontSize = '0.7em';
+                    thumbContainer.style.color = '#aaa';
+                    thumbContainer.style.border = '1px solid #eee';
+                    thumbContainer.style.backgroundColor = '#f8f8f8';
+                    thumbContainer.textContent = '...';
+                    fileInfoContainer.appendChild(thumbContainer);
+                    if (file.type.startsWith('image/')) {
+                         const reader = new FileReader();
+                         reader.onload = function(e) {
+                             const img = document.createElement('img');
+                             img.src = e.target.result;
+                             img.style.maxWidth = '100%';
+                             img.style.maxHeight = '100%';
+                             img.style.display = 'block';
+                             img.alt = `Preview de ${file.name}`;
+                             thumbContainer.innerHTML = '';
+                             thumbContainer.appendChild(img);
+                         }
+                         reader.onerror = function() {
+                              thumbContainer.textContent = ':(';
+                              console.error("Erro ao ler imagem para thumbnail:", file.name);
+                         }
+                         reader.readAsDataURL(file);
+                    } else {
+                         thumbContainer.textContent = 'File';
+                    }
+                    const fileNameSpan = document.createElement('span');
+                    fileNameSpan.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                    fileNameSpan.style.fontSize = '0.9em';
+                    fileInfoContainer.appendChild(fileNameSpan);
+                    fileDiv.appendChild(fileInfoContainer);
+                    const removeBtn = document.createElement('button');
+                    removeBtn.textContent = '✖';
+                    removeBtn.type = 'button';
+                    removeBtn.style.marginLeft = '10px';
+                    removeBtn.style.cursor = 'pointer';
+                    removeBtn.style.border = 'none';
+                    removeBtn.style.background = 'transparent';
+                    removeBtn.style.color = 'red';
+                    removeBtn.style.fontSize = '1.1em';
+                    removeBtn.onclick = () => {
+                        uploadedImageFiles.splice(index, 1);
+                        updateFileList();
+                    };
+                    fileDiv.appendChild(removeBtn);
+
+                    // Adiciona listeners de drag para cada item
+                    fileDiv.addEventListener('dragstart', handleDragStart);
+                    fileDiv.addEventListener('dragend', handleDragEnd);
+
+                    fileListContainer.appendChild(fileDiv);
+                });
+            } else {
+                fileListContainer.textContent = 'Nenhuma imagem adicionada.';
+            }
+        }
+
+        // Variável para guardar o índice do item sendo arrastado
+        let dragStartIndex;
+
+        // *** NOVO: Variável para índice de arrasto de PDF ***
+        let pdfDragStartIndex;
+        // *** FIM NOVO ***
+
+        // Funções de Drag and Drop para reordenar
+        function handleDragStart(event) {
+            const target = event.currentTarget; // O fileDiv que começou a ser arrastado
+            dragStartIndex = parseInt(target.dataset.index, 10);
+            event.dataTransfer.effectAllowed = 'move';
+            // Adiciona um pequeno delay para o navegador "pegar" o elemento antes de aplicar a classe
+            setTimeout(() => {
+                target.classList.add('dragging');
+            }, 0);
+             console.log("LOG DND IMG: Start dragging index", dragStartIndex);
+        }
+
+        // *** NOVO: Funções DND para PDFs ***
+        function handlePdfDragStart(event) {
+            const target = event.currentTarget;
+            pdfDragStartIndex = parseInt(target.dataset.index, 10);
+            event.dataTransfer.effectAllowed = 'move';
+            setTimeout(() => { target.classList.add('dragging'); }, 0);
+            console.log("LOG DND PDF: Start dragging index", pdfDragStartIndex);
+        }
+
+        function handlePdfDragEnd(event) {
+            event.currentTarget.classList.remove('dragging');
+            document.querySelectorAll('#pdf-file-list .pdf-file-item.drag-over').forEach(el => {
+                 el.classList.remove('drag-over');
+            });
+            console.log("LOG DND PDF: Drag end");
+        }
+        // *** FIM NOVO ***
+
+        function handleDragEnd(event) {
+            event.currentTarget.classList.remove('dragging');
+            // Remove a classe drag-over de qualquer item que possa ter ficado marcada
+            document.querySelectorAll('#file-list .file-item.drag-over').forEach(el => {
+                 el.classList.remove('drag-over');
+            });
+            console.log("LOG DND IMG: Drag end");
+        }
+
+        // Listeners no Container
+        fileListContainer.addEventListener('dragover', handleDragOver);
+        fileListContainer.addEventListener('dragleave', handleDragLeave);
+        fileListContainer.addEventListener('drop', handleListDrop);
+
+        // *** NOVO: Listeners no Container de PDFs ***
+        pdfFileListContainer.addEventListener('dragover', handlePdfDragOver);
+        pdfFileListContainer.addEventListener('dragleave', handlePdfDragLeave);
+        pdfFileListContainer.addEventListener('drop', handlePdfListDrop);
+        // *** FIM NOVO ***
+
+        function handleDragOver(event) {
+            event.preventDefault(); // Necessário para permitir o drop
+            event.dataTransfer.dropEffect = 'move';
+
+            // Remove a classe de highlight anterior
+             document.querySelectorAll('#file-list .file-item.drag-over').forEach(el => {
+                 el.classList.remove('drag-over');
+            });
+
+            // Encontra o elemento .file-item diretamente abaixo do mouse
+            const draggingElement = document.querySelector('#file-list .file-item.dragging');
+            const elementMouseIsOver = event.target.closest('.file-item');
+
+            if (elementMouseIsOver && elementMouseIsOver !== draggingElement) {
+                // Adiciona a classe ao elemento que está abaixo do mouse
+                elementMouseIsOver.classList.add('drag-over');
+            }
+             // console.log("LOG DND: Dragging over list"); // Log muito frequente
+        }
+
+        // *** NOVO: Funções DragOver/Leave/Drop para Lista de PDFs ***
+        function handlePdfDragOver(event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            document.querySelectorAll('#pdf-file-list .pdf-file-item.drag-over').forEach(el => {
+                 el.classList.remove('drag-over');
+            });
+            const draggingElement = document.querySelector('#pdf-file-list .pdf-file-item.dragging');
+            const elementMouseIsOver = event.target.closest('.pdf-file-item');
+            if (elementMouseIsOver && elementMouseIsOver !== draggingElement) {
+                elementMouseIsOver.classList.add('drag-over');
+            }
+        }
+
+        function handlePdfDragLeave(event) {
+             if (!pdfFileListContainer.contains(event.relatedTarget)) {
+                  document.querySelectorAll('#pdf-file-list .pdf-file-item.drag-over').forEach(el => {
+                     el.classList.remove('drag-over');
+                  });
+                 console.log("LOG DND PDF: Drag leave container");
+             }
+        }
+
+        function handlePdfListDrop(event) {
+            event.preventDefault();
+            const draggingElement = document.querySelector('#pdf-file-list .pdf-file-item.dragging');
+            const dropTargetElement = document.querySelector('#pdf-file-list .pdf-file-item.drag-over');
+
+            if (!draggingElement || !dropTargetElement || draggingElement === dropTargetElement) {
+                 console.log("LOG DND PDF: Drop inválido.");
+                 if (dropTargetElement) dropTargetElement.classList.remove('drag-over');
+                 if (draggingElement) draggingElement.classList.remove('dragging');
+                 return;
+            }
+
+            const dropTargetIndex = parseInt(dropTargetElement.dataset.index, 10);
+            console.log(`LOG DND PDF: Drop detected. From index ${pdfDragStartIndex} to index ${dropTargetIndex}`);
+
+            // Reordena o array de PDFs
+            const draggedItem = uploadedPdfFiles.splice(pdfDragStartIndex, 1)[0];
+            uploadedPdfFiles.splice(dropTargetIndex, 0, draggedItem);
+
+            // Remove highlight e redesenha a lista de PDFs
+            dropTargetElement.classList.remove('drag-over');
+            updatePdfFileList(); // Chama a função de update de PDFs
+        }
+        // *** FIM NOVO ***
+
+        function handleDragLeave(event) {
+             // Apenas remove o highlight se sair do container da lista
+             if (!fileListContainer.contains(event.relatedTarget)) {
+                  document.querySelectorAll('#file-list .file-item.drag-over').forEach(el => {
+                     el.classList.remove('drag-over');
+                  });
+                 console.log("LOG DND: Drag leave container");
+             }
+        }
+
+        function handleListDrop(event) {
+            event.preventDefault();
+            const draggingElement = document.querySelector('#file-list .file-item.dragging');
+            const dropTargetElement = document.querySelector('#file-list .file-item.drag-over'); // O elemento que tinha o highlight
+
+            if (!draggingElement || !dropTargetElement || draggingElement === dropTargetElement) {
+                 console.log("LOG DND: Drop inválido (sem alvo ou drop sobre si mesmo).");
+                 // Limpa o highlight caso não tenha sido limpo pelo dragleave/dragend
+                 if (dropTargetElement) dropTargetElement.classList.remove('drag-over');
+                 if (draggingElement) draggingElement.classList.remove('dragging');
+                 return;
+            }
+
+            const dropTargetIndex = parseInt(dropTargetElement.dataset.index, 10);
+            console.log(`LOG DND: Drop detected. From index ${dragStartIndex} to index ${dropTargetIndex}`);
+
+            // Reordena o array
+            const draggedItem = uploadedImageFiles.splice(dragStartIndex, 1)[0];
+            uploadedImageFiles.splice(dropTargetIndex, 0, draggedItem);
+
+            // Remove highlight e redesenha a lista
+            dropTargetElement.classList.remove('drag-over');
+            updateFileList(); // Isso vai recriar os elementos com os novos índices
+        }
+
+        // Inicializa a lista visual na carga da página
+        updateFileList();
+
+        // <<< NOVO: Intercepta o submit do formulário inicial para usar FETCH >>>
+        reportForm.addEventListener('submit', function(event) {
+            event.preventDefault(); // Previne o envio padrão HTML
+            console.log("LOG: Interceptado submit do #report-form para envio via fetch.");
+
+            // 1. Cria FormData a partir do formulário (pega MD e template selecionado)
+            const formData = new FormData(reportForm);
+
+            // 2. Remove o campo de input de arquivo padrão (se existir), pois vamos adicionar do nosso array
+            formData.delete('image_files');
+
+            // 3. Adiciona os arquivos do array gerenciado 'managedImageFiles'
+            if (uploadedImageFiles.length > 0) {
+                console.log(`LOG: Adicionando ${uploadedImageFiles.length} arquivos gerenciados ao FormData.`);
+                uploadedImageFiles.forEach((file) => {
+                    // Usa a chave 'image_files' que o backend espera em request.files.getlist
+                    formData.append('image_files', file, file.name);
+                    console.log(` -> Adicionado: ${file.name}`);
+                });
+            } else {
+                console.log("LOG: Nenhuma imagem gerenciada para adicionar ao FormData.");
+            }
+
+            // DEBUG: Log FormData antes de enviar
+            console.log("--- FormData para /gerar_relatorio ---"); // Corrigido para /gerar_relatorio se for o caso
+            for (let [key, value] of formData.entries()) {
+                if (value instanceof File) {
+                     console.log(`${key}: [File] ${value.name}`);
+                } else {
+                     console.log(`${key}: ${value}`);
+                }
+            }
+            console.log("---------------------------");
+
+            // 4. Envia o FormData via fetch para a action original do formulário (/gerar_relatorio)
+            fetch(reportForm.action, {
+                method: 'POST',
+                body: formData // Envia nosso FormData construído
+            })
+            .then(response => {
+                // Verifica se o backend redirecionou (sucesso esperado)
+                if (response.redirected) {
+                    console.log("LOG: Recebido redirecionamento de /gerar_relatorio. Seguindo para:", response.url);
+                    window.location.href = response.url; // Segue o redirecionamento para o preview
+                } else {
+                    // Se não houve redirecionamento, provavelmente deu erro no backend
+                    console.error("ERRO: /gerar_relatorio não redirecionou. Status:", response.status);
+                    // Tenta mostrar uma mensagem de erro vinda do backend (se houver)
+                    response.text().then(text => {
+                        console.error("Texto da resposta do servidor:", text);
+                        // Aqui poderíamos tentar mostrar o flash message ou um alerta
+                        alert("Ocorreu um erro ao gerar o relatório. Verifique o console e as mensagens no topo da página (se houver).");
+                        // Tenta recarregar a página para mostrar flash messages do Flask?
+                        // window.location.reload();
+                    }).catch(err => {
+                         alert("Ocorreu um erro desconhecido ao gerar o relatório.");
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Erro de rede ao enviar para /gerar_relatorio:', error);
+                alert('Erro de rede ao tentar gerar o relatório. Verifique sua conexão.');
+            });
+        });
+
+        // <<< NOVO: Intercepta o submit do formulário de MERGE para usar FETCH >>>
+        const mergeForm = document.getElementById('merge-form');
+        mergeForm.addEventListener('submit', function(event) {
+            event.preventDefault(); // Previne o envio padrão
+            console.log("LOG: Interceptado submit do #merge-form para envio via fetch.");
+
+            // Validação mínima (já feita no listener anterior, mas reforça)
+            if (uploadedPdfFiles.length < 2) {
+                alert('Por favor, adicione pelo menos 2 arquivos PDF válidos para mesclar.');
+                return; // Interrompe o envio
+            }
+
+            // 1. Cria FormData
+            const formData = new FormData();
+
+            // 2. Adiciona os arquivos PDF gerenciados na ordem atual
+            console.log(`LOG: Adicionando ${uploadedPdfFiles.length} PDFs gerenciados ao FormData.`);
+            uploadedPdfFiles.forEach((file) => {
+                // Usa a chave 'pdfs_to_merge' que o backend espera
+                formData.append('pdfs_to_merge', file, file.name);
+                console.log(` -> Adicionado: ${file.name}`);
+            });
+
+            // 3. Envia via fetch para /merge_pdfs
+            fetch(mergeForm.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok && response.headers.get("content-type") === "application/pdf") {
+                    // Sucesso - O corpo da resposta é o PDF
+                    console.log("LOG: Recebido PDF mesclado de /merge_pdfs.");
+                    // Pega o nome do arquivo do header Content-Disposition (se existir)
+                    const disposition = response.headers.get('content-disposition');
+                    let filename = "merged_pdfs.pdf"; // Default
+                    if (disposition && disposition.indexOf('attachment') !== -1) {
+                        const filenameRegex = /filename[^;=\n]*=((['"])(?:\\\2|[^\2])*\2)/;
+                        const matches = filenameRegex.exec(disposition);
+                        if (matches != null && matches[1]) {
+                            filename = matches[1].replace(/['"]/g, '');
+                        }
+                    }
+                    // Converte a resposta para Blob e cria URL para download
+                    response.blob().then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        a.remove();
+                        console.log(`LOG: Download do arquivo ${filename} iniciado.`);
+                    });
+                } else if (response.redirected) {
+                     // Backend redirecionou (provavelmente erro com flash message)
+                     console.log("LOG: Recebido redirecionamento de /merge_pdfs. Seguindo para:", response.url);
+                     window.location.href = response.url; // Segue para mostrar o erro
+                } else {
+                    // Outro tipo de erro
+                    console.error("ERRO: /merge_pdfs retornou status não esperado:", response.status);
+                    response.text().then(text => {
+                         console.error("Texto da resposta do servidor:", text);
+                         alert("Ocorreu um erro ao mesclar os PDFs. Verifique o console e as mensagens no topo da página (se houver).");
+                         // Poderia tentar recarregar para ver flash messages:
+                         // window.location.reload();
+                    });
+            }
+            })
+            .catch(error => {
+                console.error('Erro de rede ao enviar para /merge_pdfs:', error);
+                alert('Erro de rede ao tentar mesclar os PDFs. Verifique sua conexão.');
+            });
+        });
+        // <<< FIM NOVO >>>
+
+    </script>
+    <!-- Novo script para o previewer -->
+    <script src="{{ url_for('static', filename='js/template-previewer.js') }}" defer></script>
+
+    <!-- Estrutura do Modal de Preview do Template -->
+    <div id="template-preview-modal">
+        <div id="template-preview-content">
+            <button id="template-preview-close-btn" title="Fechar">&times;</button>
+            <h4>Estrutura do Template Selecionado</h4>
+            <div id="template-preview-visual">
+                <!-- Conteúdo será gerado pelo JS -->
+            </div>
+        </div>
+    </div>
+
+</body>
+</html> 

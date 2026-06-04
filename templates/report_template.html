@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo_relatorio }}</title>
+    {# O CSS gerado pelo Python será injetado aqui #}
+    <style>
+        {# Adiciona estilo para imagens dentro do CSS principal #}
+        .graph-area img {
+            max-width: 95%;
+            height: auto;
+            display: block;
+            margin: 10px auto;
+            border: 1px solid #eee;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+        }
+        {{ css | safe }}
+    </style>
+</head>
+<body>
+    {# O título principal #}
+    <h1>{{ titulo_relatorio }}</h1>
+
+    <div class="report-container">
+        {# == Blocos de Texto Adicionais (Renderizados Primeiro para Z-Index) == #}
+        {% if text_blocks_data %}
+            {% for block_id, block_data in text_blocks_data.items() %}
+                <div id="{{ block_id }}"
+                     style="position: absolute;
+                            top: {{ block_data.top }};
+                            left: {{ block_data.left }};
+                            background-color: rgba(255, 255, 255, 0.85);
+                            padding: 5px 8px;
+                            border: 1px solid #ccc;
+                            border-radius: 3px;
+                            font-size: 0.9em;
+                            z-index: 10;
+                            box-shadow: 1px 1px 3px rgba(0,0,0,0.1);"
+                >
+                    {{- block_data.content -}}
+                </div>
+            {% endfor %}
+        {% endif %}
+        {# =============================================================== #}
+
+        {# Área do gráfico #}
+        <div class="graph-area">
+            {# Loop através dos dados das imagens (URI + Estilo) #}
+            {% if images_for_template %}
+                {% for image_info in images_for_template %}
+                    <img src="{{ image_info.uri }}" style="{{ image_info.style | safe }}" alt="Gráfico do Relatório">
+                {% endfor %}
+            {% else %}
+                <!-- Espaço reservado para gráficos -->
+            {% endif %}
+        </div>
+
+        {# Área das colunas de texto #}
+        <div class="text-columns-area">
+            {# Loop através das colunas passadas pelo Python #}
+            {% for coluna in colunas %}
+            <div class="coluna">
+                <h2>{{ coluna.titulo }}</h2>
+                <div class="conteudo">
+                    {# O conteúdo HTML da coluna (já é HTML, usar |safe) #}
+                    {{ coluna.conteudo_html | safe }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {# Link para gerar outro relatório removido, pois este template é usado para o arquivo final #}
+</body>
+</html> 

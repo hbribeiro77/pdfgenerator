@@ -1,0 +1,117 @@
+/* == Adicionado: Estilos para o Modal Editor == */
+#markdown-editor-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6); /* Fundo escuro semi-transparente */
+    display: none; /* Começa escondido */
+    justify-content: center;
+    align-items: center;
+    z-index: 10000; /* Acima do overlay de drop */
+}
+#markdown-editor-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+    width: 80%;
+    max-width: 800px;
+    height: 80%;
+    max-height: 700px;
+    display: flex;
+    flex-direction: column;
+}
+#markdown-editor-content h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+#markdown-textarea {
+    width: 100%;
+    flex-grow: 1; /* Ocupa o espaço vertical disponível */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.95em;
+    resize: none; /* Desabilita redimensionamento manual */
+    box-sizing: border-box;
+    margin-bottom: 20px;
+    display: none; /* Esconde o textarea original, CodeMirror o substitui */
+}
+#markdown-editor-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+#markdown-editor-actions button {
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+#markdown-save-btn {
+    background-color: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+#markdown-save-btn:hover:not(:disabled) {
+    background-color: #218838;
+    border-color: #1e7e34;
+}
+#markdown-cancel-btn {
+    background-color: #f8f9fa;
+    color: #333;
+    border-color: #ccc;
+}
+#markdown-cancel-btn:hover:not(:disabled) {
+    background-color: #e2e6ea;
+}
+
+#markdown-save-btn:disabled, #markdown-cancel-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Estilos para o container de informações de mapeamento */
+#markdown-mapping-info {
+    font-size: 0.85em;
+    background-color: #f0f8ff; /* AliceBlue, um azul bem claro */
+    border: 1px solid #cce5ff; /* Azul claro */
+    border-radius: 4px;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+    color: #004085; /* Azul escuro para texto */
+}
+
+#markdown-mapping-info ul {
+    margin: 5px 0 0 0;
+    padding-left: 20px;
+}
+
+#markdown-mapping-info li {
+    margin-bottom: 3px;
+}
+
+#markdown-mapping-info code {
+    background-color: #d1ecf1; /* Ciano claro, para destaque */
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-weight: bold;
+}
+/* ======================================== */
+
+/* Ajustes para o CodeMirror ocupar o espaço no modal */
+.CodeMirror {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    height: 100%; /* Faz ocupar a altura disponível no flex container */
+    font-family: monospace;
+    font-size: 0.95em;
+} 

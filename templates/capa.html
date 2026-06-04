@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {# O título da página pode ser dinâmico também? Por enquanto, fixo. #}
+    <title>Capa: {{ cover_subtitle }}</title>
+    <style>
+        html {
+            background-color: #598A4F;
+            color: #ffffff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            height: 100%;
+        }
+        body {
+            margin: 0;
+            padding: 50px;
+            font-family: sans-serif;
+            text-align: center;
+            min-height: calc(100% - 100px);
+        }
+        .main-content {
+             margin-top: 15vh;
+             margin-bottom: 5vh;
+        }
+        .title {
+            font-size: 3.5em;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 2.5em;
+            font-weight: normal;
+            margin-bottom: 25px;
+        }
+        .author {
+            font-size: 1.2em;
+            font-style: italic;
+        }
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            text-align: right;
+            font-size: 1em;
+        }
+        .footer p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        {# Usar variáveis Jinja recebidas do backend #}
+        <h1 class="title">{{ cover_title | default('Título Principal') }}</h1>
+        <h2 class="subtitle">{{ cover_subtitle | default('Subtítulo') }}</h2>
+        <p class="author">{{ cover_author | default('Autor') }}</p>
+    </div>
+
+    <div class="footer">
+        {# Usar variáveis Jinja recebidas do backend #}
+        <p>{{ cover_version | default('Versão') }}</p>
+        <p>{{ cover_date | default('Data') }}</p>
+    </div>
+</body>
+</html> 

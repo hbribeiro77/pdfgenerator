@@ -1,0 +1,78 @@
+/* Botões "Adicionar/Editar": mesma família visual dos .btn-compact (Ajustes / Salvar / etc.) */
+.add-elements {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.add-elements .btn-add-sq {
+    width: 2.25rem;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border-radius: 5px;
+    border: none;
+    line-height: 0;
+    font-size: 0.85rem !important;
+    font-weight: 500;
+    transition: background-color 0.2s ease, filter 0.2s ease;
+}
+
+.add-elements .btn-add-sq .btn-icon-svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: currentColor;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+/* Cores: alinhadas à barra (teal = carregar, amarelo = exportar, roxo = edição de conteúdo) */
+.btn-add-image {
+    background-color: #17a2b8 !important;
+    color: #fff !important;
+}
+.btn-add-image:hover {
+    background-color: #138496 !important;
+}
+
+.btn-add-text {
+    background-color: #ffc107 !important;
+    color: #333 !important;
+}
+.btn-add-text:hover {
+    background-color: #e0a800 !important;
+}
+
+.btn-add-md {
+    background-color: #6f42c1 !important;
+    color: #fff !important;
+}
+.btn-add-md:hover {
+    background-color: #5a32a3 !important;
+}
+
+/* Estado quando o editor MD está aberto (classe toggle no JS) */
+.add-elements .btn-add-md.active {
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+    filter: brightness(1.05);
+}
+
+/* Novo estilo para botões compactos (Ajustes, olho, voltar) */
+.btn-compact {
+    padding: 6px 12px !important;
+    font-size: 0.8em !important;
+    line-height: 1;
+}
+
+/* SVGs dentro dos botões */
+.btn-icon-svg {
+    width: 1em;
+    height: 1em;
+    vertical-align: middle;
+    fill: currentColor;
+}

@@ -1,0 +1,22 @@
+/* Estilos para a notificação Toast */
+#toast-notification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #28a745; /* Verde sucesso */
+    color: white;
+    padding: 12px 20px;
+    border-radius: 5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 10001; /* Acima da maioria dos elementos */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out, transform 0.3s ease-in-out;
+    transform: translateY(30px); /* Começa um pouco abaixo */
+    font-size: 0.9em;
+}
+#toast-notification.toast-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0); /* Move para a posição final */
+} 
